@@ -2,11 +2,11 @@
   "type": "minecraft:smelting",
   "category": "misc",
   "ingredient": [
-    "swordworks:raw_tin",
-    "swordworks:tin_ore"
+    "swordworks:raw_zinc",
+    "swordworks:zinc_ore"
   ],
   "result": {
-    "id": "swordworks:tin_ingot"
+    "id": "swordworks:zinc_ingot"
   },
   "experience": 0.7,
   "cookingtime": 200

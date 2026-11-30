@@ -10,11 +10,11 @@
             {
               "type": "minecraft:item",
               "condition": "minecraft:tool/can_silk_touch",
-              "name": "swordworks:tin_ore"
+              "name": "swordworks:zinc_ore"
             },
             {
               "type": "minecraft:item",
-              "name": "swordworks:raw_tin",
+              "name": "swordworks:raw_zinc",
               "modifier": [
                 {
                   "type": "minecraft:apply_bonus",

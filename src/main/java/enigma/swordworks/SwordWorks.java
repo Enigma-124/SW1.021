@@ -1,15 +1,19 @@
 package enigma.swordworks;
 
-import enigma.swordworks.material.MaterialRegistry;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.GenerationStep;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import net.minecraft.core.Registry;
@@ -20,10 +24,54 @@ public class SwordWorks implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id(MaterialRegistry.CARBON.id()));
-		Item carbon = Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key)));
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(carbon));
+		Item carbon = item("carbon");
+		Item rawTin = item("rawTin");
+		Item rawZinc = item("rawZinc");
+		Item tinIngot = item("tinIngot");
+		Item zincIngot = item("zincIngot");
+
+		Block tinOre = ore("tin_ore");
+		Block zincOre = ore("zinc_ore");
+
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(tab -> {
+			tab.accept(carbon);
+			tab.accept(rawTin);
+			tab.accept(rawZinc);
+			tab.accept(tinIngot);
+			tab.accept(zincIngot);
+		});
+
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(tab -> {
+			tab.accept(tinOre);
+			tab.accept(zincOre);
+		});
+
+		addOreGeneration("tin_ore");
+		addOreGeneration("zinc_ore");
 		LOGGER.info("SwordWorks has been Successfully initialized");
+	}
+
+	private static Item item(String name){
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id(name));
+		return Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key)));
+	}
+
+	private static Block ore(String name){
+		ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, id(name));
+		Block block = Registry.register(BuiltInRegistries.BLOCK, blockKey, new Block(BlockBehaviour.Properties.of().strength(3.0F, 3.0F).requiresCorrectToolForDrops().setId(blockKey)));
+
+		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id(name));
+		Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(itemKey)));
+
+		return block;
+	}
+
+	private static void addOreGeneration(String name){
+		BiomeModifications.addFeature(
+				BiomeSelectors.foundInOverworld(),
+				GenerationStep.Decoration.UNDERGROUND_ORES,
+				ResourceKey.create(Registries.PLACED_FEATURE, id(name))
+		);
 	}
 
 	public static Identifier id(String path) {

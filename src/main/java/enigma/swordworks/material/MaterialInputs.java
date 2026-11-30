@@ -18,6 +18,8 @@ public final class MaterialInputs {
             case "minecraft:diamond" -> MaterialRegistry.DIAMOND;
             case "minecraft:netherite_ingot" -> MaterialRegistry.NETHERITE;
             case "swordworks:carbon" -> MaterialRegistry.CARBON;
+            case "swordworks:tin_ingot" -> MaterialRegistry.TIN;
+            case "swordworks:zinc_ingot" -> MaterialRegistry.ZINC;
             default -> null;
         };
     }

@@ -25,10 +25,10 @@ public class SwordWorks implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		Item carbon = item("carbon");
-		Item rawTin = item("rawTin");
-		Item rawZinc = item("rawZinc");
-		Item tinIngot = item("tinIngot");
-		Item zincIngot = item("zincIngot");
+		Item rawTin = item("raw_tin");
+		Item rawZinc = item("raw_zinc");
+		Item tinIngot = item("tin_ingot");
+		Item zincIngot = item("zinc_ingot");
 
 		Block tinOre = ore("tin_ore");
 		Block zincOre = ore("zinc_ore");

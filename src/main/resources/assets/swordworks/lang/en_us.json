@@ -3,6 +3,7 @@
   "item.swordworks.raw_tin": "Raw Tin",
   "item.swordworks.raw_zinc": "Raw Zinc",
   "item.swordworks.tin_ingot": "Tin Ingot",
-  "item.swordworks.tin_ore": "Tin Ore",
-  "item.swordworks.zinc_ore": "Zinc Ore"
+  "item.swordworks.zinc_ingot": "Zinc Ingot",
+  "block.swordworks.tin_ore": "Tin Ore",
+  "block.swordworks.zinc_ore": "Zinc Ore"
 }

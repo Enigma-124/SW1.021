@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": [
+    "swordworks:raw_tin",
+    "swordworks:tin_ore"
+  ],
+  "result": {
+    "id": "swordworks:tin_ingot"
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

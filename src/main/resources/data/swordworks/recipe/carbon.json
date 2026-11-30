@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "ingredients": [
+    " ",
+    "minecraft:coal",
+    "minecraft:coalminecraft:coalminecraft:coal"
+  ],
+  "result": {
+    "id": "swordworks:carbon",
+    "count": 3
+  }
+}

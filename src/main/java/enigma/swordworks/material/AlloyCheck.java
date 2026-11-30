@@ -1,0 +1,45 @@
+package enigma.swordworks.material;
+
+import java.util.Map;
+
+public class AlloyCheck {
+    static void main() {
+        Material bronze = new Material(Map.of(MaterialRegistry.COPPER, 0.90, MaterialRegistry.TIN, 0.10), 1.0, 10.0);
+        Material brass = new Material(Map.of(MaterialRegistry.COPPER, 0.70, MaterialRegistry.ZINC, 0.30), 1.0, 10.0);
+        Material steel = new Material(Map.of(MaterialRegistry.IRON, 0.98, MaterialRegistry.CARBON, 0.02), 1.0, 10.0);
+        Material custom = new Material(Map.of(MaterialRegistry.COPPER, 0.80, MaterialRegistry.TIN, 0.20), 1.0, 10.0);
+
+        check(bronze, "Bronze", 3.5);
+        check(brass, "Brass", 3.0);
+        check(steel, "Steel", 6.0);
+        check(custom, "Custom alloy", 2.7);
+
+        Material lowerPurity = new Material(bronze.comp(), 0.80, bronze.amount());
+        check(lowerPurity, "Bronze", 2.8);
+
+        var furnace = new AlloyFurnace();
+        furnace.add(MaterialRegistry.COPPER, 9);
+        furnace.add(MaterialRegistry.TIN, 1);
+        furnace.start(20);
+
+        while (furnace.progress() < 1.0) {
+            double heat = furnace.temp() < furnace.targetTemp() ? 1.0 : 0.0;
+            furnace.tick(heat, 0.0);
+        }
+
+        Material smelted = furnace.finish();
+        check(smelted, "Bronze", 3.5 * smelted.purity());
+
+        System.out.printf("Furnace purity: %.1f%%%n", smelted.purity() * 100);
+
+        System.out.println("Test Successful");
+    }
+
+    private static void check(Material material, String name, double hardness) {
+        if (!material.name().equals(name) || Math.abs(material.hardness() - hardness) > 0.000001) {
+            throw new AssertionError("Expected " + name + "with hardness " + hardness + ", got " + material.name() + " with hardness " + material.hardness());
+        }
+
+        System.out.printf("%s | hardness=%.2f | density=%.2f | toughness=%.2f | corrosion resistance=%.2f%n", material.name(), material.hardness(), material.density(), material.toughness(), material.corrosionResistance());
+    }
+}

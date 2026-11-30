@@ -1,0 +1,24 @@
+package enigma.swordworks.material;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
+
+public final class MaterialInputs {
+    private MaterialInputs(){}
+
+    public static MaterialType get(ItemStack stack){
+        if(stack.isEmpty()){
+            return null;
+        }
+        String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        return switch (id){
+            case "minecraft:iron_ingot" -> MaterialRegistry.IRON;
+            case "minecraft:copper_ingot" -> MaterialRegistry.COPPER;
+            case "minecraft:gold_ingot" -> MaterialRegistry.GOLD;
+            case "minecraft:diamond" -> MaterialRegistry.DIAMOND;
+            case "minecraft:netherite_ingot" -> MaterialRegistry.NETHERITE;
+            case "swordworks:carbon" -> MaterialRegistry.CARBON;
+            default -> null;
+        };
+    }
+}

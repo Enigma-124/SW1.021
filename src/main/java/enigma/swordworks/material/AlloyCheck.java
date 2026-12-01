@@ -4,17 +4,17 @@ import java.util.Map;
 
 public class AlloyCheck {
     static void main() {
-        Material bronze = new Material(Map.of(MaterialRegistry.COPPER, 0.90, MaterialRegistry.TIN, 0.10), 1.0, 10.0);
-        Material brass = new Material(Map.of(MaterialRegistry.COPPER, 0.70, MaterialRegistry.ZINC, 0.30), 1.0, 10.0);
-        Material steel = new Material(Map.of(MaterialRegistry.IRON, 0.98, MaterialRegistry.CARBON, 0.02), 1.0, 10.0);
-        Material custom = new Material(Map.of(MaterialRegistry.COPPER, 0.80, MaterialRegistry.TIN, 0.20), 1.0, 10.0);
+        Material bronze = new Material(Map.of(MaterialRegistry.COPPER, 0.90, MaterialRegistry.TIN, 0.10), 1.0, 10.0, "Bronze");
+        Material brass = new Material(Map.of(MaterialRegistry.COPPER, 0.70, MaterialRegistry.ZINC, 0.30), 1.0, 10.0, "Brass");
+        Material steel = new Material(Map.of(MaterialRegistry.IRON, 0.98, MaterialRegistry.CARBON, 0.02), 1.0, 10.0, "Steel");
+        Material custom = new Material(Map.of(MaterialRegistry.COPPER, 0.80, MaterialRegistry.TIN, 0.20), 1.0, 10.0, "4Cu 1Sn");
 
         check(bronze, "Bronze", 3.5);
         check(brass, "Brass", 3.0);
         check(steel, "Steel", 6.0);
         check(custom, "Custom alloy", 2.7);
 
-        Material lowerPurity = new Material(bronze.comp(), 0.80, bronze.amount());
+        Material lowerPurity = new Material(bronze.comp(), 0.80, bronze.amount(), bronze.name());
         check(lowerPurity, "Bronze", 2.8);
 
         var furnace = new AlloyFurnace();

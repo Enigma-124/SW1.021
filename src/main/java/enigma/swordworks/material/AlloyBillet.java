@@ -30,7 +30,8 @@ public final class AlloyBillet extends Item {
             RecordCodecBuilder.create(instance -> instance.group(
                     Codec.unboundedMap(TYPE_CODEC, Codec.doubleRange(0.0, 1.0)).fieldOf("composition").forGetter(Material::comp),
                     Codec.doubleRange(0.0, 1.0).fieldOf("purity").forGetter(Material::purity),
-                    Codec.DOUBLE.fieldOf("amount").forGetter(Material::amount)
+                    Codec.DOUBLE.fieldOf("amount").forGetter(Material::amount),
+                    Codec.STRING.optionalFieldOf("name", "Alloy").forGetter(Material::name)
             ).apply(instance, Material::new));
 
     public static final DataComponentType<Material> ALLOY = Registry.register(

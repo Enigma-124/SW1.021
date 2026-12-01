@@ -10,4 +10,18 @@ public record MaterialType(String id, String name, double hardness, double densi
             throw new IllegalArgumentException("Invalid material properties");
         }
     }
+
+    public String symbol(){
+        return switch(id){
+            case "iron" -> "Fe";
+            case "copper" -> "Cu";
+            case "gold" -> "Au";
+            case "tin" -> "Sn";
+            case "zinc" -> "Zn";
+            case "carbon" -> "C";
+            case "diamond" -> "DI";
+            case "netherite" -> "NT";
+            default ->  id;
+        };
+    }
 }

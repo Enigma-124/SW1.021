@@ -3,7 +3,7 @@ package enigma.swordworks.material;
 import java.util.Map;
 import java.util.function.ToDoubleFunction;
 
-public record Material(Map<MaterialType, Double> comp, double purity, double amount) {
+public record Material(Map<MaterialType, Double> comp, double purity, double amount, String name) {
     public Material {
         comp = Map.copyOf(comp);
         if (!Double.isFinite(purity) || purity < 0 || purity > 1) {
@@ -26,7 +26,7 @@ public record Material(Map<MaterialType, Double> comp, double purity, double amo
         if (comp.size() == 1) {
             return comp.keySet().iterator().next().name();
         }
-        return "Custom alloy";
+        return name;
     }
 
     public double hardness() {

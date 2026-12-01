@@ -1,9 +1,12 @@
 
 package enigma.swordworks.material;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.StringJoiner;
 
 public final class AlloyFurnace {
 
@@ -101,7 +104,7 @@ public final class AlloyFurnace {
             comp.put(entry.getKey(), entry.getValue() / amount);
         }
 
-        Material result = new Material(comp, purity, amount);
+        Material result = new Material(comp, purity, amount, alloyName());
         reset();
         return result;
     }
@@ -130,5 +133,38 @@ public final class AlloyFurnace {
         requiredTicks = 0;
         running = false;
         lastTemp = temp;
+    }
+
+    public String alloyName(){
+        if(input.isEmpty()) return "";
+
+        var parts = new LinkedHashMap<MaterialType, BigDecimal>();
+        int scale = 0;
+
+        for(var entry : input.entrySet()){
+            var value = BigDecimal.valueOf(entry.getValue()).stripTrailingZeros();
+            parts.put(entry.getKey(), value);
+            scale = Math.max(scale, value.scale());
+        }
+
+        var units = new LinkedHashMap<MaterialType, BigInteger>();
+        var divisor = BigInteger.ZERO;
+
+        for(var entry : parts.entrySet()){
+            var count = entry.getValue().movePointRight(scale).toBigIntegerExact();
+            units.put(entry.getKey(), count);
+            divisor = divisor.gcd(count);
+        }
+
+        var sorted = units.entrySet().stream()
+                .sorted(Map.Entry.<MaterialType, BigInteger>comparingByValue().reversed().
+                        thenComparing(entry -> entry.getKey().id()))
+                .toList();
+
+        var name = new StringJoiner(" ");
+        for(var entry : sorted){
+            name.add(entry.getValue().divide(divisor)+entry.getKey().symbol());
+        }
+        return name.toString();
     }
 }

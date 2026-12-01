@@ -44,7 +44,7 @@ public class SwordWorks implements ModInitializer {
 			tab.accept(rawZinc);
 			tab.accept(tinIngot);
 			tab.accept(zincIngot);
-			tab.accept(billet.cast(new Material(AlloyRegistry.BRONZE.composition(), 0.80, 10.0)));
+			tab.accept(billet.cast(new Material(AlloyRegistry.BRONZE.composition(), 0.80, 10.0, "Bronze")));
 		});
 
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(tab -> {

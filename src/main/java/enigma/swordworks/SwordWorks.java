@@ -1,5 +1,8 @@
 package enigma.swordworks;
 
+import enigma.swordworks.material.AlloyBillet;
+import enigma.swordworks.material.AlloyRegistry;
+import enigma.swordworks.material.Material;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
@@ -33,12 +36,15 @@ public class SwordWorks implements ModInitializer {
 		Block tinOre = ore("tin_ore");
 		Block zincOre = ore("zinc_ore");
 
+		AlloyBillet billet = AlloyBillet.ITEM;
+
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(tab -> {
 			tab.accept(carbon);
 			tab.accept(rawTin);
 			tab.accept(rawZinc);
 			tab.accept(tinIngot);
 			tab.accept(zincIngot);
+			tab.accept(billet.cast(new Material(AlloyRegistry.BRONZE.composition(), 0.80, 10.0)));
 		});
 
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(tab -> {

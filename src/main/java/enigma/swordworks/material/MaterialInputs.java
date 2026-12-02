@@ -23,4 +23,18 @@ public final class MaterialInputs {
             default -> null;
         };
     }
+
+    public static boolean load(AlloyFurnace furnace, ItemStack stack, int count){
+        if(count <=0 || count > stack.getCount()){
+            return false;
+        }
+
+        MaterialType type = get(stack);
+        if(type==null){
+            return false;
+        }
+        furnace.add(type, count);
+        stack.shrink(count);
+        return true;
+    }
 }

@@ -16,7 +16,7 @@ public final class AlloyFurnace {
     private static final double TEMP_WINDOW = 0.10;
     private static final double PASSIVE_COOLING = 0.002;
 
-    private final Map<MaterialType, Double> input = new LinkedHashMap<>();
+    private final Map<MaterialType, BigDecimal> input = new LinkedHashMap<>();
 
     private double temp = ROOM_TEMP;
     private double targetTemp;
@@ -42,7 +42,7 @@ public final class AlloyFurnace {
             throw new IllegalArgumentException("Amount must be positive");
         }
 
-        input.merge(type, amount, Double::sum);
+        input.merge(type, BigDecimal.valueOf(amount), BigDecimal::add);
         this.amount = total;
     }
 
@@ -54,8 +54,7 @@ public final class AlloyFurnace {
         this.requiredTicks = requiredTicks;
 
         for (var entry : input.entrySet()) {
-            double fraction = entry.getValue()/amount;
-            targetTemp += entry.getKey().processTemp()*fraction;
+            targetTemp += entry.getKey().processTemp()*(entry.getValue().doubleValue()/amount);
         }
 
         running = true;
@@ -101,7 +100,7 @@ public final class AlloyFurnace {
         Map<MaterialType, Double> comp = new LinkedHashMap<>();
 
         for (var entry : input.entrySet()) {
-            comp.put(entry.getKey(), entry.getValue() / amount);
+            comp.put(entry.getKey(), entry.getValue().doubleValue() / amount);
         }
 
         Material result = new Material(comp, purity, amount, alloyName());
@@ -138,27 +137,24 @@ public final class AlloyFurnace {
     public String alloyName(){
         if(input.isEmpty()) return "";
 
-        var parts = new LinkedHashMap<MaterialType, BigDecimal>();
         int scale = 0;
 
-        for(var entry : input.entrySet()){
-            var value = BigDecimal.valueOf(entry.getValue()).stripTrailingZeros();
-            parts.put(entry.getKey(), value);
-            scale = Math.max(scale, value.scale());
+        for(BigDecimal value : input.values()){
+            scale = Math.max(scale, value.stripTrailingZeros().scale());
         }
 
         var units = new LinkedHashMap<MaterialType, BigInteger>();
         var divisor = BigInteger.ZERO;
 
-        for(var entry : parts.entrySet()){
+        for(var entry : input.entrySet()){
             var count = entry.getValue().movePointRight(scale).toBigIntegerExact();
             units.put(entry.getKey(), count);
             divisor = divisor.gcd(count);
         }
 
         var sorted = units.entrySet().stream()
-                .sorted(Map.Entry.<MaterialType, BigInteger>comparingByValue().reversed().
-                        thenComparing(entry -> entry.getKey().id()))
+                .sorted(Map.Entry.<MaterialType, BigInteger>comparingByValue().reversed()
+                        .thenComparing(entry -> entry.getKey().id()))
                 .toList();
 
         var name = new StringJoiner(" ");

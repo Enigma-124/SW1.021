@@ -12,10 +12,20 @@ public class AlloyCheck {
         check(bronze, "Bronze", 3.5);
         check(brass, "Brass", 3.0);
         check(steel, "Steel", 6.0);
-        check(custom, "Custom alloy", 2.7);
+        check(custom, "4Cu 1Sn", 2.7);
 
         Material lowerPurity = new Material(bronze.comp(), 0.80, bronze.amount(), bronze.name());
         check(lowerPurity, "Bronze", 2.8);
+
+        var mix = new AlloyFurnace();
+        mix.add(MaterialRegistry.COPPER, 0.1);
+        mix.add(MaterialRegistry.COPPER, 0.2);
+        mix.add(MaterialRegistry.IRON, 0.1);
+
+        String name = mix.alloyName();
+        if (!"3Cu 1Fe".equals(name)) {
+            throw new AssertionError("Expected 3Cu 1Fe, got " + name);
+        }
 
         var furnace = new AlloyFurnace();
         furnace.add(MaterialRegistry.COPPER, 9);

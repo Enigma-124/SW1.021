@@ -25,7 +25,7 @@ public final class MaterialInputs {
     }
 
     public static boolean load(AlloyFurnace furnace, ItemStack stack, int count){
-        if(count <=0 || count > stack.getCount()){
+        if (furnace.isRunning() || count <= 0 || count > stack.getCount()) {
             return false;
         }
 

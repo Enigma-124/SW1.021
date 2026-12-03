@@ -1,7 +1,6 @@
 package enigma.swordworks.material;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import enigma.swordworks.SwordWorks;
 import net.minecraft.core.Registry;
@@ -10,6 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -17,18 +17,9 @@ import java.util.Locale;
 
 public final class AlloyBillet extends Item {
 
-    private static final Codec<MaterialType> TYPE_CODEC = Codec.STRING.comapFlatMap(
-            id -> {
-                MaterialType type  = MaterialRegistry.get(id);
-                return type == null
-                        ? DataResult.error(() -> "Unknown SwordWorks material: " + id)
-                        : DataResult.success(type);
-            },
-            MaterialType::id
-    );
     private static final Codec<Material> MATERIAL_CODEC =
             RecordCodecBuilder.create(instance -> instance.group(
-                    Codec.unboundedMap(TYPE_CODEC, Codec.doubleRange(0.0, 1.0)).fieldOf("composition").forGetter(Material::comp),
+                    Codec.unboundedMap(MaterialRegistry.TYPE_CODEC, Codec.doubleRange(0.0, 1.0)).fieldOf("composition").forGetter(Material::comp),
                     Codec.doubleRange(0.0, 1.0).fieldOf("purity").forGetter(Material::purity),
                     Codec.DOUBLE.fieldOf("amount").forGetter(Material::amount),
                     Codec.STRING.optionalFieldOf("name", "Alloy").forGetter(Material::name)
@@ -56,6 +47,17 @@ public final class AlloyBillet extends Item {
         ItemStack stack = new ItemStack(ITEM);
         stack.set(ALLOY, batch);
         return stack;
+    }
+
+    public boolean collect(AlloyFurnace furnace, Container inventory, int outputSlot){
+        if(furnace.isReady() || !inventory.getItem(outputSlot).isEmpty()){
+            return false;
+        }
+
+        ItemStack billet = cast(furnace.finish());
+        inventory.setItem(outputSlot, billet);
+        inventory.setChanged();
+        return true;
     }
 
     @Override

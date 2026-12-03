@@ -1,6 +1,7 @@
 package enigma.swordworks.material;
 
 import java.util.Map;
+import com.mojang.serialization.JsonOps;
 
 public class AlloyCheck {
     static void main() {
@@ -31,6 +32,19 @@ public class AlloyCheck {
         furnace.add(MaterialRegistry.COPPER, 9);
         furnace.add(MaterialRegistry.TIN, 1);
         furnace.start(20);
+        while (furnace.progress() < 0.5) {
+            double heat = furnace.temp() < furnace.targetTemp() ? 1.0 : 0.0;
+            furnace.tick(heat, 0.0);
+        }
+
+        var saved = AlloyFurnace.CODEC.encodeStart(JsonOps.INSTANCE, furnace).getOrThrow();
+        var loaded = AlloyFurnace.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow();
+
+        if (!saved.equals(AlloyFurnace.CODEC.encodeStart(JsonOps.INSTANCE, loaded).getOrThrow())) {
+            throw new AssertionError("Furnace state changed during reload");
+        }
+
+        furnace = loaded;
 
         while (furnace.progress() < 1.0) {
             double heat = furnace.temp() < furnace.targetTemp() ? 1.0 : 0.0;

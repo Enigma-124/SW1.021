@@ -1,5 +1,8 @@
 package enigma.swordworks.material;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -37,4 +40,13 @@ public final class MaterialRegistry {
         TYPES.put(type.id(), type);
         return type;
     }
+    public static final Codec<MaterialType> TYPE_CODEC = Codec.STRING.comapFlatMap(
+            id -> {
+                MaterialType type  = MaterialRegistry.get(id);
+                return type == null
+                        ? DataResult.error(() -> "Unknown SwordWorks material: " + id)
+                        : DataResult.success(type);
+            },
+            MaterialType::id
+    );
 }

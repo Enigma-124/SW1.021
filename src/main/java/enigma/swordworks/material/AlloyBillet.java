@@ -50,7 +50,7 @@ public final class AlloyBillet extends Item {
     }
 
     public boolean collect(AlloyFurnace furnace, Container inventory, int outputSlot){
-        if(furnace.isReady() || !inventory.getItem(outputSlot).isEmpty()){
+        if(!furnace.isReady() || !inventory.getItem(outputSlot).isEmpty()){
             return false;
         }
 

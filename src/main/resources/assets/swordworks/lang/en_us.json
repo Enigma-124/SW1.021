@@ -7,5 +7,6 @@
   "block.swordworks.tin_ore": "Tin Ore",
   "block.swordworks.zinc_ore": "Zinc Ore",
   "item.swordworks.alloy_billet": "Alloy Billet",
-  "item.swordworks.alloy_billet.named": "%1$s Billet (%2$s%%)"
+  "item.swordworks.alloy_billet.named": "%1$s Billet (%2$s%%)",
+  "block.swordworks.alloy_furnace": "Alloy Furnace"
 }

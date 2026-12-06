@@ -1,5 +1,7 @@
 package enigma.swordworks;
 
+import enigma.swordworks.block.AlloyFurnaceBlock;
+import enigma.swordworks.block.AlloyFurnaceEntity;
 import enigma.swordworks.material.AlloyBillet;
 import enigma.swordworks.material.AlloyRegistry;
 import enigma.swordworks.material.Material;
@@ -7,6 +9,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -15,6 +18,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import org.slf4j.Logger;
@@ -24,6 +28,7 @@ import net.minecraft.core.Registry;
 public class SwordWorks implements ModInitializer {
 	public static final String MOD_ID = "swordworks";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+	public static BlockEntityType<AlloyFurnaceEntity> ALLOY_FURNACE_ENTITY;
 
 	@Override
 	public void onInitialize() {
@@ -35,6 +40,17 @@ public class SwordWorks implements ModInitializer {
 
 		Block tinOre = ore("tin_ore");
 		Block zincOre = ore("zinc_ore");
+		var furnaceId = id("alloy_furnace");
+		var blockKey = ResourceKey.create(Registries.BLOCK, furnaceId);
+
+		var furnaceBlock = Registry.register(BuiltInRegistries.BLOCK, blockKey,new AlloyFurnaceBlock(BlockBehaviour.Properties.of().strength(3.5F).setId(blockKey)));
+
+		ALLOY_FURNACE_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, furnaceId, FabricBlockEntityTypeBuilder.create(AlloyFurnaceEntity::new, furnaceBlock).build());
+
+		var itemKey = ResourceKey.create(Registries.ITEM, furnaceId);
+		var furnaceItem = Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(furnaceBlock, new Item.Properties().useBlockDescriptionPrefix().setId(itemKey)));
+
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(tab -> tab.accept(furnaceItem));CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(tab -> tab.accept(furnaceItem));
 
 		AlloyBillet billet = AlloyBillet.ITEM;
 

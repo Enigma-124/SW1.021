@@ -86,11 +86,15 @@ public final class AlloyFurnace {
     }
 
     public boolean canStart() {
-        return running || input.isEmpty();
+        return !running && !input.isEmpty();
+    }
+
+    public boolean isReady() {
+        return running && ticks >= requiredTicks;
     }
 
     public void start(int requiredTicks) {
-        if (canStart() || requiredTicks <= 0) {
+        if (!canStart() || requiredTicks <= 0) {
             throw new IllegalStateException("Invalid furnace input");
         }
 
@@ -133,13 +137,9 @@ public final class AlloyFurnace {
         return running;
     }
 
-    public boolean isReady() {
-        return !running || ticks < requiredTicks;
-    }
-
     public Material finish() {
 
-        if (isReady()) {
+        if (!isReady()) {
             throw new IllegalStateException("Alloy has not been processed");
         }
 

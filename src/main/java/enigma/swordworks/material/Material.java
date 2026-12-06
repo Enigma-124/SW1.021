@@ -3,8 +3,12 @@ package enigma.swordworks.material;
 import java.util.Map;
 import java.util.function.ToDoubleFunction;
 
-public record Material(Map<MaterialType, Double> comp, double purity, double amount, String name, double blazeShare) {
+public record Material(Map<MaterialType, Double> comp, double purity, double amount, String name,
+                       double blazeShare) {
     public static final double MAX_BLAZE_BONUS = 0.10;
+
+    private static final double MAX_ALLOY_BONUS = 0.25;
+    private static final double FULL_SHARE = 0.10;
 
     public Material(Map<MaterialType, Double> comp, double purity, double amount, String name) {
         this(comp, purity, amount, name, 0.0);
@@ -16,9 +20,11 @@ public record Material(Map<MaterialType, Double> comp, double purity, double amo
         if (!Double.isFinite(purity) || purity < 0 || purity > 1) {
             throw new IllegalArgumentException("Purity must be between 0 and 1");
         }
+
         if (!Double.isFinite(amount) || amount <= 0) {
             throw new IllegalArgumentException("Batch amount must be positive and finite");
         }
+
         if (!Double.isFinite(blazeShare) || blazeShare < 0 || blazeShare > 1) {
             throw new IllegalArgumentException("Blaze share must be between 0 and 1");
         }
@@ -29,44 +35,48 @@ public record Material(Map<MaterialType, Double> comp, double purity, double amo
     }
 
     public String name() {
-        AlloyType alloy = alloyType();
-        if (alloy != null){
-            return alloy.name();
+        AlloyType known = alloyType();
+
+        if (known != null) {
+            return known.name();
         }
-        if (comp.size() == 1){
+
+        if (comp.size() == 1) {
             return comp.keySet().iterator().next().name();
         }
+
         return name;
     }
 
     public double hardness() {
-        AlloyType alloy = alloyType();
-        double base;
+        double average = weightedAverage(MaterialType::hardness);
+        double base = average;
+        double largestShare = 0.0;
 
-        if (alloy != null) {
-            base = alloy.hardness();
-        } else {
-            base = weightedAverage(MaterialType::hardness);
+        for (var entry : comp.entrySet()) {
+            double share = entry.getValue();
+            double hardness = entry.getKey().hardness();
 
-            if (comp.size() > 1) {
-                double largestShare = comp.values().stream().mapToDouble(Double::doubleValue).max().orElseThrow();
-                base *= 1.0 + (1.0 - largestShare);
-            }
+            double contribution = Math.min(1.0, share / FULL_SHARE);
+            double candidate = average + (hardness - average) * contribution;
+
+            base = Math.max(base, candidate);
+            largestShare = Math.max(largestShare, share);
         }
 
-        return base * statMultiplier();
+        double secondaryShare = 1.0 - largestShare;
+        double mixing = Math.min(1.0, secondaryShare / FULL_SHARE);
+        double alloyBonus = MAX_ALLOY_BONUS * mixing;
+
+        return base * (1.0 + alloyBonus) * statMultiplier();
     }
 
     public double density() {
-        AlloyType alloy = alloyType();
-        return alloy == null ? weightedAverage(MaterialType::density) : alloy.density();
+        return weightedAverage(MaterialType::density);
     }
 
     public double toughness() {
-        AlloyType alloy = alloyType();
-        double base = alloy == null ? weightedAverage(MaterialType::toughness) : alloy.toughness();
-
-        return base * statMultiplier();
+        return weightedAverage(MaterialType::toughness) * statMultiplier();
     }
 
     private double statMultiplier() {
@@ -75,9 +85,11 @@ public record Material(Map<MaterialType, Double> comp, double purity, double amo
 
     private double weightedAverage(ToDoubleFunction<MaterialType> property) {
         double result = 0.0;
+
         for (var entry : comp.entrySet()) {
             result += property.applyAsDouble(entry.getKey()) * entry.getValue();
         }
+
         return result;
     }
 }

@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.NonNull;
 
 public final class AlloyFurnaceBlock extends Block implements EntityBlock {
     public AlloyFurnaceBlock(Properties properties) {
@@ -11,7 +12,7 @@ public final class AlloyFurnaceBlock extends Block implements EntityBlock {
     }
 
     @Override
-    public AlloyFurnaceEntity newBlockEntity(BlockPos pos, BlockState state) {
+    public AlloyFurnaceEntity newBlockEntity(@NonNull BlockPos pos, @NonNull BlockState state) {
         return new AlloyFurnaceEntity(pos, state);
     }
 }

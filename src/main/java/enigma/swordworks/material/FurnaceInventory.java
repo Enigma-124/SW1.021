@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Optional;
 
@@ -49,7 +50,7 @@ public final class FurnaceInventory extends SimpleContainer {
         output.ifPresent(stack -> setItem(OUTPUT, stack));
     }
     @Override
-    public boolean canPlaceItem(int slot, ItemStack stack){
+    public boolean canPlaceItem(int slot, @NonNull ItemStack stack){
         return slot == INPUT && MaterialInputs.get(stack) != null;
     }
 
@@ -71,8 +72,10 @@ public final class FurnaceInventory extends SimpleContainer {
         return true;
     }
 
-    public void tick(double heat, double cooling){
-        furnace.tick(heat, cooling);
+    public void tick(Fuel fuel){
+        if(furnace.tick(fuel)){
+            setChanged();
+        }
     }
     public boolean collect(){
         return AlloyBillet.ITEM.collect(furnace, this, OUTPUT);

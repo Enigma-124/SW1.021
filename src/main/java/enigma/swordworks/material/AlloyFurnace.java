@@ -13,18 +13,10 @@ import java.util.Objects;
 import java.util.StringJoiner;
 
 public final class AlloyFurnace {
-    private static final double ROOM_TEMP = 20;
-    private static final double MAX_TEMP = 3000;
-    private static final double HEAT_RATE = 20;
-    private static final double TEMP_WINDOW = 0.10;
-    private static final double PASSIVE_COOLING = 0.002;
     private final Map<MaterialType, BigDecimal> input = new LinkedHashMap<>();
-    private double temp = ROOM_TEMP;
-    private double targetTemp;
     private double amount;
-    private double tempScore;
-    private double stableScore;
-    private double lastTemp = ROOM_TEMP;
+    private double qualityLoss;
+    private int blazeTicks;
     private int ticks;
     private int requiredTicks;
     private boolean running;
@@ -43,27 +35,19 @@ public final class AlloyFurnace {
             instance.group(
                     Codec.unboundedMap(MaterialRegistry.TYPE_CODEC, QUANTITY).fieldOf("input").forGetter(f -> f.input),
                     Codec.DOUBLE.fieldOf("amount").forGetter(f -> f.amount),
-                    Codec.DOUBLE.fieldOf("temp").forGetter(f -> f.temp),
-                    Codec.DOUBLE.fieldOf("target_temp").forGetter(f -> f.targetTemp),
-                    Codec.DOUBLE.fieldOf("last_temp").forGetter(f -> f.lastTemp),
-                    Codec.DOUBLE.fieldOf("temp_score").forGetter(f -> f.tempScore),
-                    Codec.DOUBLE.fieldOf("stable_score").forGetter(f -> f.stableScore),
+                    Codec.DOUBLE.optionalFieldOf("quality_loss", 0.0).forGetter(f -> f.qualityLoss),
+                    Codec.INT.optionalFieldOf("blaze_ticks", 0).forGetter(f -> f.blazeTicks),
                     Codec.INT.fieldOf("ticks").forGetter(f -> f.ticks),
                     Codec.INT.fieldOf("required_ticks").forGetter(f -> f.requiredTicks),
                     Codec.BOOL.fieldOf("running").forGetter(f -> f.running)
             ).apply(instance, AlloyFurnace::restore));
 
-    private static AlloyFurnace restore(Map<MaterialType, BigDecimal> input, double amount, double temp,
-                                        double targetTemp, double lastTemp, double tempScore, double stableScore,
-                                        int ticks, int requiredTicks, boolean running) {
+    private static AlloyFurnace restore(Map<MaterialType, BigDecimal> input, double amount, double qualityLoss, int blazeTicks, int ticks, int requiredTicks, boolean running) {
         var furnace = new AlloyFurnace();
         furnace.input.putAll(input);
         furnace.amount = amount;
-        furnace.temp = temp;
-        furnace.targetTemp = targetTemp;
-        furnace.lastTemp = lastTemp;
-        furnace.tempScore = tempScore;
-        furnace.stableScore = stableScore;
+        furnace.qualityLoss = qualityLoss;
+        furnace.blazeTicks = blazeTicks;
         furnace.ticks = ticks;
         furnace.requiredTicks = requiredTicks;
         furnace.running = running;
@@ -93,6 +77,10 @@ public final class AlloyFurnace {
         return running && ticks >= requiredTicks;
     }
 
+    public boolean isRunning() {
+        return running;
+    }
+
     public void start(int requiredTicks) {
         if (!canStart() || requiredTicks <= 0) {
             throw new IllegalStateException("Invalid furnace input");
@@ -100,41 +88,27 @@ public final class AlloyFurnace {
 
         this.requiredTicks = requiredTicks;
 
-        for (var entry : input.entrySet()) {
-            targetTemp += entry.getKey().processTemp() * (entry.getValue().doubleValue() / amount);
-        }
-
         running = true;
-        lastTemp = temp;
     }
 
-    public void tick(double heat, double cooling) {
-        if (!Double.isFinite(heat) || heat < 0 || !Double.isFinite(cooling) || cooling < 0) {
-            throw new IllegalArgumentException("Heat and cooling must be finite and nonnegative");
+    public boolean tick(Fuel fuel) {
+        if (fuel == Fuel.NONE || !running ||ticks == Integer.MAX_VALUE) {
+            return false;
         }
 
-        double heated = (heat - cooling) * HEAT_RATE * (1 - PASSIVE_COOLING);
-        temp += heated - (temp - ROOM_TEMP) * PASSIVE_COOLING;
-        temp = Math.clamp(temp, ROOM_TEMP, MAX_TEMP);
-
-        if (!running) {
-            return;
+        if(ticks < requiredTicks){
+            qualityLoss += 1.0 - fuel.quality;
+            if(fuel == Fuel.BLAZE) blazeTicks++;
         }
-
-        double difference = Math.abs(temp - targetTemp);
-        double tolerance = targetTemp * TEMP_WINDOW;
-
-        if (difference <= tolerance) {
-            ticks++;
-            tempScore += 1.0 - difference / tolerance;
-            stableScore += 1.0 - Math.min(Math.abs(temp - lastTemp) / HEAT_RATE, 1.0);
-        }
-
-        lastTemp = temp;
+        ticks++;
+        return true;
     }
 
-    public boolean isRunning() {
-        return running;
+    public double progress(){
+        if(requiredTicks == 0){
+            return 0.0;
+        }
+        return Math.min(1.0, ticks/(double)requiredTicks);
     }
 
     public Material finish() {
@@ -143,10 +117,11 @@ public final class AlloyFurnace {
             throw new IllegalStateException("Alloy has not been processed");
         }
 
-        double tempAccuracy = tempScore / ticks;
-        double stability = stableScore / ticks;
-        double time = 1.0 - Math.min(Math.abs(ticks - requiredTicks) / (double) requiredTicks, 1.0);
-        double purity = tempAccuracy * 0.50 + stability * 0.30 + time * 0.20;
+        double quality = 1.0-qualityLoss/requiredTicks;
+        double overtime = (ticks-requiredTicks)/(double)requiredTicks;
+        double timing = Math.max(0.0, 1.0-overtime);
+        double purity = quality*(0.8+0.2*timing);
+        double blazeShare = blazeTicks/(double)requiredTicks;
 
         Map<MaterialType, Double> comp = new LinkedHashMap<>();
 
@@ -154,35 +129,19 @@ public final class AlloyFurnace {
             comp.put(entry.getKey(), entry.getValue().doubleValue() / amount);
         }
 
-        Material result = new Material(comp, purity, amount, alloyName());
+        Material result = new Material(comp, purity, amount, alloyName(), blazeShare);
         reset();
         return result;
     }
 
-    public double temp() {
-        return temp;
-    }
-
-    public double targetTemp() {
-        return targetTemp;
-    }
-
-    public double progress() {
-        if (requiredTicks == 0) return 0;
-        return Math.min(1.0, ticks / (double) requiredTicks);
-    }
-
     private void reset() {
         input.clear();
-
-        amount = 0;
-        targetTemp = 0;
-        tempScore = 0;
-        stableScore = 0;
+        amount = 0.0;
+        qualityLoss = 0.0;
+        blazeTicks = 0;
         ticks = 0;
         requiredTicks = 0;
         running = false;
-        lastTemp = temp;
     }
 
     public String alloyName() {

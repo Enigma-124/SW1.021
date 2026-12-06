@@ -50,7 +50,7 @@ public class SwordWorks implements ModInitializer {
 		var itemKey = ResourceKey.create(Registries.ITEM, furnaceId);
 		var furnaceItem = Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(furnaceBlock, new Item.Properties().useBlockDescriptionPrefix().setId(itemKey)));
 
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(tab -> tab.accept(furnaceItem));CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(tab -> tab.accept(furnaceItem));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(tab -> tab.accept(furnaceItem));
 
 		AlloyBillet billet = AlloyBillet.ITEM;
 

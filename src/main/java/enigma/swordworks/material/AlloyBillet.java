@@ -12,6 +12,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Locale;
 
@@ -22,7 +23,8 @@ public final class AlloyBillet extends Item {
                     Codec.unboundedMap(MaterialRegistry.TYPE_CODEC, Codec.doubleRange(0.0, 1.0)).fieldOf("composition").forGetter(Material::comp),
                     Codec.doubleRange(0.0, 1.0).fieldOf("purity").forGetter(Material::purity),
                     Codec.DOUBLE.fieldOf("amount").forGetter(Material::amount),
-                    Codec.STRING.optionalFieldOf("name", "Alloy").forGetter(Material::name)
+                    Codec.STRING.optionalFieldOf("name", "Alloy").forGetter(Material::name),
+                    Codec.doubleRange(0.0, 1.0).optionalFieldOf("blaze_share", 0.0).forGetter(Material::blazeShare)
             ).apply(instance, Material::new));
 
     public static final DataComponentType<Material> ALLOY = Registry.register(
@@ -61,7 +63,7 @@ public final class AlloyBillet extends Item {
     }
 
     @Override
-    public Component getName(ItemStack stack){
+    public @NonNull Component getName(ItemStack stack){
         Material batch = stack.get(ALLOY);
         if(batch == null){
             return super.getName(stack);

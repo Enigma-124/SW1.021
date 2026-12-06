@@ -13,7 +13,7 @@ public class AlloyCheck {
         check(bronze, "Bronze", 3.5);
         check(brass, "Brass", 3.0);
         check(steel, "Steel", 6.0);
-        check(custom, "4Cu 1Sn", 2.7);
+        check(custom, "4Cu 1Sn", 3.24);
 
         Material lowerPurity = new Material(bronze.comp(), 0.80, bronze.amount(), bronze.name());
         check(lowerPurity, "Bronze", 2.8);
@@ -33,8 +33,7 @@ public class AlloyCheck {
         furnace.add(MaterialRegistry.TIN, 1);
         furnace.start(20);
         while (furnace.progress() < 0.5) {
-            double heat = furnace.temp() < furnace.targetTemp() ? 1.0 : 0.0;
-            furnace.tick(heat, 0.0);
+            furnace.tick(Fuel.BLAZE);
         }
 
         var saved = AlloyFurnace.CODEC.encodeStart(JsonOps.INSTANCE, furnace).getOrThrow();
@@ -47,13 +46,15 @@ public class AlloyCheck {
         furnace = loaded;
 
         while (furnace.progress() < 1.0) {
-            double heat = furnace.temp() < furnace.targetTemp() ? 1.0 : 0.0;
-            furnace.tick(heat, 0.0);
+            furnace.tick(Fuel.LAVA);
         }
 
         Material smelted = furnace.finish();
-        check(smelted, "Bronze", 3.5 * smelted.purity());
+        check(smelted, "Bronze", 3.675);
 
+        if (smelted.purity() != 1.0 || smelted.blazeShare() != 0.5) {
+            throw new AssertionError("Expected 100% purity and 50% blaze coverage");
+        }
         System.out.printf("Furnace purity: %.1f%%%n", smelted.purity() * 100);
 
         System.out.println("Test Successful");
@@ -64,6 +65,6 @@ public class AlloyCheck {
             throw new AssertionError("Expected " + name + "with hardness " + hardness + ", got " + material.name() + " with hardness " + material.hardness());
         }
 
-        System.out.printf("%s | hardness=%.2f | density=%.2f | toughness=%.2f | corrosion resistance=%.2f%n", material.name(), material.hardness(), material.density(), material.toughness(), material.corrosionResistance());
+        System.out.printf("%s | hardness=%.2f | density=%.2f | toughness=%.2f%n", material.name(), material.hardness(), material.density(), material.toughness());
     }
 }

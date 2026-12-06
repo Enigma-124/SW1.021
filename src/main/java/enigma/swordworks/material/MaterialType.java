@@ -27,4 +27,18 @@ public record MaterialType(String id, String name, double hardness,
             default ->  id;
         };
     }
+
+    public int color() {
+        return switch (id) {
+            case "iron"      -> 0xD8DCE2;
+            case "copper"    -> 0xE58350;
+            case "gold"      -> 0xFFD34D;
+            case "tin"       -> 0xC3D5DD;
+            case "zinc"      -> 0x96A8B8;
+            case "carbon"    -> 0x39363E;
+            case "diamond"   -> 0x52E3D5;
+            case "netherite" -> 0x685767;
+            default          -> 0xAAAAAA;
+        };
+    }
 }

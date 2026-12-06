@@ -62,6 +62,18 @@ public final class FurnaceInventory extends SimpleContainer {
         setChanged();
         return true;
     }
+    public boolean loadOne(ItemStack held) {
+        if (!MaterialInputs.load(furnace, held, 1)) {
+            return false;
+        }
+
+        setChanged();
+        return true;
+    }
+
+    public boolean isRunning() {
+        return furnace.isRunning();
+    }
 
     public boolean start(int requiredTicks){
         if(!furnace.canStart() || requiredTicks <=0){

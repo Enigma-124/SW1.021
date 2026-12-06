@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import enigma.swordworks.SwordWorks;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -12,8 +13,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.item.component.ItemLore;
 import org.jspecify.annotations.NonNull;
 
+import javax.xml.crypto.Data;
+import java.util.List;
 import java.util.Locale;
 
 public final class AlloyBillet extends Item {
@@ -38,7 +43,7 @@ public final class AlloyBillet extends Item {
     public static final AlloyBillet ITEM = Registry.register(
             BuiltInRegistries.ITEM,
             KEY,
-            new AlloyBillet(new Item.Properties().setId(KEY).stacksTo(1))
+            new AlloyBillet(new Item.Properties().setId(KEY).stacksTo(64))
     );
 
     private AlloyBillet(Item.Properties properties){
@@ -48,6 +53,12 @@ public final class AlloyBillet extends Item {
     public ItemStack cast(Material batch){
         ItemStack stack = new ItemStack(ITEM);
         stack.set(ALLOY, batch);
+        stack.set(DataComponents.DYED_COLOR, new DyedItemColor(batch.color()));
+        stack.set(DataComponents.LORE, new ItemLore(List.of(
+                                Component.literal(String.format(Locale.ROOT, "Hardness: %.2f", batch.hardness())),
+                                Component.literal(String.format(Locale.ROOT, "Toughness: %.2f", batch.toughness())),
+                                Component.literal(String.format(Locale.ROOT, "Density: %.2f", batch.density()))
+                        )));
         return stack;
     }
 

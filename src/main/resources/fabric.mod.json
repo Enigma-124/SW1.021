@@ -18,6 +18,9 @@
 		"main": [
 			"enigma.swordworks.SwordWorks"
 		],
+		"client": [
+			"enigma.swordworks.client.SwordWorksClient"
+		],
 		"fabric-datagen": [
 			"enigma.swordworks.SwordWorksDataGenerator"
 		]

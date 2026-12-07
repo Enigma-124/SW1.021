@@ -1,4 +1,3 @@
-
 package enigma.swordworks.material;
 
 import com.mojang.serialization.Codec;
@@ -26,8 +25,7 @@ public final class AlloyFurnace {
             if (value.signum() > 0) {
                 return DataResult.success(value);
             }
-        } catch (NumberFormatException ignored) {
-        }
+        } catch (NumberFormatException ignored) {}
         return DataResult.error(() -> "Invalid Furnace quantity: " + text);
     }, BigDecimal::toString);
 
@@ -69,6 +67,21 @@ public final class AlloyFurnace {
         this.amount = total;
     }
 
+    public void addBillets(Material alloy, int count) {
+        if (running || count <= 0) {
+            throw new IllegalStateException("Cannot add billets to this batch");
+        }
+
+        BigDecimal units = BigDecimal.valueOf(count);
+
+        for (var entry : alloy.comp().entrySet()) {
+            BigDecimal fraction = BigDecimal.valueOf(entry.getValue());
+            input.merge(entry.getKey(), fraction.multiply(units), BigDecimal::add);
+        }
+
+        amount += count;
+    }
+
     public boolean canStart() {
         return !running && !input.isEmpty();
     }
@@ -81,27 +94,46 @@ public final class AlloyFurnace {
         return running;
     }
 
+    public double amount() {
+        return amount;
+    }
+
     public void start(int requiredTicks) {
         if (!canStart() || requiredTicks <= 0) {
             throw new IllegalStateException("Invalid furnace input");
         }
 
         this.requiredTicks = requiredTicks;
-
+        qualityLoss = 0.0;
         running = true;
     }
 
     public boolean tick(Fuel fuel) {
-        if (fuel == Fuel.NONE || !running ||ticks == Integer.MAX_VALUE) {
+        if (!running || fuel == Fuel.NONE || ticks >= requiredTicks) {
             return false;
         }
 
-        if(ticks < requiredTicks){
-            qualityLoss += 1.0 - fuel.quality;
-            if(fuel == Fuel.BLAZE) blazeTicks++;
+        qualityLoss += 1.0 - fuel.quality;
+        if (fuel == Fuel.BLAZE) {
+            blazeTicks++;
         }
+
         ticks++;
         return true;
+    }
+
+    public int processingTime() {
+        int billets = Math.max(1, Math.toIntExact(Math.round(amount)));
+        return 240 + 20 * (billets - 1);
+    }
+
+    public double purity() {
+        if (requiredTicks <= 0){
+            return 0.80;
+        }
+        int processed = Math.min(ticks, requiredTicks);
+        double gain = (0.20 * processed - qualityLoss) / requiredTicks;
+        return Math.clamp(0.80 + gain, 0.80, 1.0);
     }
 
     public double progress(){
@@ -112,16 +144,12 @@ public final class AlloyFurnace {
     }
 
     public Material finish() {
-
         if (!isReady()) {
             throw new IllegalStateException("Alloy has not been processed");
         }
 
-        double quality = 1.0-qualityLoss/requiredTicks;
-        double overtime = (ticks-requiredTicks)/(double)requiredTicks;
-        double timing = Math.max(0.0, 1.0-overtime);
-        double purity = quality*(0.8+0.2*timing);
-        double blazeShare = blazeTicks/(double)requiredTicks;
+        double purity = purity();
+        double blazeShare = blazeTicks / (double) requiredTicks;
 
         Map<MaterialType, Double> comp = new LinkedHashMap<>();
 
@@ -145,7 +173,9 @@ public final class AlloyFurnace {
     }
 
     public String alloyName() {
-        if (input.isEmpty()) return "";
+        if (input.isEmpty()){
+            return "";
+        }
 
         int scale = 0;
 
@@ -164,12 +194,24 @@ public final class AlloyFurnace {
 
         var sorted = units.entrySet().stream()
                 .sorted(Map.Entry.<MaterialType, BigInteger>comparingByValue().reversed()
-                        .thenComparing(entry -> entry.getKey().id()))
-                .toList();
+                        .thenComparing(entry -> entry.getKey().id())).toList();
 
         var name = new StringJoiner(" ");
+        final BigInteger commonDivisor = divisor;
+        boolean usePercentages = sorted.stream().anyMatch(entry ->
+                entry.getValue().divide(commonDivisor).compareTo(BigInteger.valueOf(999)) > 0
+        );
+
         for (var entry : sorted) {
-            name.add(entry.getValue().divide(divisor) + entry.getKey().symbol());
+            String symbol = entry.getKey().symbol();
+
+            if (usePercentages) {
+                double percent = input.get(entry.getKey()).doubleValue() * 100.0 / amount;
+                name.add(String.format(java.util.Locale.ROOT, "%.2f%%%s", percent, symbol));
+            } 
+            else {
+                name.add(entry.getValue().divide(commonDivisor) + symbol);
+            }
         }
         return name.toString();
     }

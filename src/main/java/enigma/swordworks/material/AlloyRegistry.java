@@ -11,8 +11,7 @@ public final class AlloyRegistry {
     private static final double TOLERANCE = 0.01;
     private static final List<AlloyType> ALLOYS = List.of(BRONZE, BRASS, STEEL);
 
-    private AlloyRegistry() {
-    }
+    private AlloyRegistry() {}
 
     public static AlloyType find(Map<MaterialType, Double> composition) {
         for (AlloyType alloy : ALLOYS) {

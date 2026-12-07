@@ -9,6 +9,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.NonNull;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Containers;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Optional;
 
 public final class AlloyFurnaceEntity extends BlockEntity {
     private static final int TICKS_PER_FUEL = 100;
@@ -38,16 +51,67 @@ public final class AlloyFurnaceEntity extends BlockEntity {
     }
 
     public void tick() {
-        if (fuelTicks == 0 || !inventory.isRunning()) {
+        if (!(getLevel() instanceof ServerLevel level)){
             return;
+        }
+        inventory.fillResult();
+
+        var batch = inventory.batch();
+        boolean processing = batch.isRunning() && !batch.isReady();
+
+        if (fuelTicks == 0) {
+            if (!processing || !lightFuel(level)) return;
+        }
+
+        if (processing) {
+            inventory.tick(fuel);
+            if (batch.isReady()) {
+                inventory.fillResult();
+            }
         }
 
         fuelTicks--;
-        inventory.tick(fuel);
-
         if (fuelTicks == 0) {
             fuel = Fuel.NONE;
         }
+
+        setChanged();
+    }
+
+    private boolean lightFuel(ServerLevel level) {
+        int slot = FurnaceInventory.FUEL;
+        ItemStack stack = inventory.getItem(slot);
+        Fuel next = AlloyFurnaceBlock.fuelOf(stack);
+        if (next == Fuel.NONE) return false;
+
+        var params = new LootParams.Builder(level)
+                .withParameter(LootContextParams.BLOCK_ENTITY, this)
+                .withParameter(LootContextParams.BLOCK_STATE, getBlockState())
+                .withParameter(LootContextParams.CONTAINER, inventory)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(getBlockPos()))
+                .create(LootContextParamSets.CONTAINER_PROCESS);
+
+        var context = new LootContext.Builder(params).create(Optional.empty());
+        int duration = ResolvableInt.getFromItem(stack, DataComponents.COOKING_FUEL, CookingFuel::burnTime, context, 0);
+        if (duration <= 0){ 
+            return false;
+        }
+        var remainder = stack.getItem().getCraftingRemainder();
+        inventory.removeItem(slot, 1);
+
+        if (remainder != null) {
+            if (inventory.getItem(slot).isEmpty()) {
+                inventory.setItem(slot, remainder.create());
+            } 
+            else {
+                var pos = getBlockPos();
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), remainder.create());
+            }
+        }
+
+        fuel = next;
+        fuelTicks = duration;
+        return true;
     }
 
     @Override
@@ -62,19 +126,20 @@ public final class AlloyFurnaceEntity extends BlockEntity {
     protected void loadAdditional(@NonNull ValueInput input) {
         super.loadAdditional(input);
 
-        inventory = input.read("inventory", FurnaceInventory.CODEC)
-                .orElseGet(FurnaceInventory::new);
+        inventory = input.read("inventory", FurnaceInventory.CODEC).orElseGet(FurnaceInventory::new);
         inventory.onChange(this::setChanged);
 
         fuel = switch (input.getStringOr("fuel", "NONE")) {
+            case "BASIC" -> Fuel.BASIC;
             case "COAL" -> Fuel.COAL;
             case "LAVA" -> Fuel.LAVA;
             case "BLAZE" -> Fuel.BLAZE;
             default -> Fuel.NONE;
         };
 
-        fuelTicks = fuel == Fuel.NONE
-                ? 0
-                : Math.clamp(input.getIntOr("fuel_ticks", 0), 0, TICKS_PER_FUEL);
+        fuelTicks = fuel == Fuel.NONE? 0: Math.max(0, input.getIntOr("fuel_ticks", 0));
+    }
+    public int fuelTicks() {
+        return fuelTicks;
     }
 }

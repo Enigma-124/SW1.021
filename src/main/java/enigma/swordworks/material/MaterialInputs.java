@@ -24,6 +24,30 @@ public final class MaterialInputs {
         };
     }
 
+    public static boolean accepts(ItemStack stack) {
+        if (stack.isEmpty()){
+            return false;
+        }
+        if (stack.is(AlloyBillet.ITEM)) {
+            Material alloy = stack.get(AlloyBillet.ALLOY);
+            return alloy != null && !alloy.comp().isEmpty();
+        }
+
+        return get(stack) != null;
+    }
+
+    public static void addStack(AlloyFurnace furnace, ItemStack stack) {
+        int count = stack.getCount();
+
+        if (stack.is(AlloyBillet.ITEM)) {
+            Material alloy = stack.get(AlloyBillet.ALLOY);
+            furnace.addBillets(alloy, count);
+        } 
+        else {
+            furnace.add(get(stack), count);
+        }
+    }
+
     public static boolean load(AlloyFurnace furnace, ItemStack stack, int count){
         if (furnace.isRunning() || count <= 0 || count > stack.getCount()) {
             return false;

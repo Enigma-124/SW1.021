@@ -16,8 +16,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.ItemLore;
 import org.jspecify.annotations.NonNull;
-
-import javax.xml.crypto.Data;
 import java.util.List;
 import java.util.Locale;
 

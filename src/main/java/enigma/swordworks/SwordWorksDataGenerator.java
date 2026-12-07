@@ -6,7 +6,5 @@ import org.jspecify.annotations.NonNull;
 
 public class SwordWorksDataGenerator implements DataGeneratorEntrypoint {
 	@Override
-	public void onInitializeDataGenerator(@NonNull FabricDataGenerator fabricDataGenerator) {
-
-	}
+	public void onInitializeDataGenerator(@NonNull FabricDataGenerator fabricDataGenerator) {}
 }

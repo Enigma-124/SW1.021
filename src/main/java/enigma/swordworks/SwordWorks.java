@@ -14,6 +14,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -24,11 +25,17 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import net.minecraft.core.Registry;
+import enigma.swordworks.block.AlloyFurnaceMenu;
+import net.minecraft.world.flag.FeatureFlagSet;
 
 public class SwordWorks implements ModInitializer {
 	public static final String MOD_ID = "swordworks";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 	public static BlockEntityType<AlloyFurnaceEntity> ALLOY_FURNACE_ENTITY;
+	public static final MenuType<AlloyFurnaceMenu> ALLOY_FURNACE_MENU = Registry.register(
+					BuiltInRegistries.MENU,
+					id("alloy_furnace"),
+					new MenuType<>(AlloyFurnaceMenu::new, FeatureFlagSet.of()));
 
 	@Override
 	public void onInitialize() {

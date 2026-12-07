@@ -18,17 +18,13 @@ public final class MaterialRegistry {
     public static final MaterialType DIAMOND  = add("diamond", "Diamond", 10.0, 3.51, 1.0);
     public static final MaterialType NETHERITE = add("netherite", "Netherite", 9.0, 8.0, 8.0);
 
-    private MaterialRegistry() {
-    }
-
+    private MaterialRegistry() {}
     private static MaterialType add(String id, String name, double hardness, double density, double toughness) {
         return register(new MaterialType(id, name, hardness, density, toughness));
     }
-
     public static MaterialType get(String id) {
         return TYPES.get(id);
     }
-
     public static MaterialType register(MaterialType type) {
         TYPES.put(type.id(), type);
         return type;
@@ -36,10 +32,6 @@ public final class MaterialRegistry {
     public static final Codec<MaterialType> TYPE_CODEC = Codec.STRING.comapFlatMap(
             id -> {
                 MaterialType type  = MaterialRegistry.get(id);
-                return type == null
-                        ? DataResult.error(() -> "Unknown SwordWorks material: " + id)
-                        : DataResult.success(type);
-            },
-            MaterialType::id
-    );
+                return type == null ? DataResult.error(() -> "Unknown SwordWorks material: " + id) : DataResult.success(type);
+            }, MaterialType::id);
 }
